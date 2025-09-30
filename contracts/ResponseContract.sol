@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.18;
 
-interface IPool {
-    function setCooldown(bool on) external;
-}
+import "./LiquidityPoolMock.sol";
 
 contract ResponseContract {
     address public admin;
-
-    event ResponseExecuted(address indexed who, address pool, bool cooldown);
 
     constructor() {
         admin = msg.sender;
@@ -19,14 +15,15 @@ contract ResponseContract {
         _;
     }
 
-    // Execute response: flip cooldown on target pool
-    function execute(address pool, bool cooldown) external onlyAdmin {
-        IPool(pool).setCooldown(cooldown);
-        emit ResponseExecuted(msg.sender, pool, cooldown);
+    // Response action (e.g., pause router or freeze LP)
+    function execute(address poolAddr, bool freeze) external onlyAdmin {
+        if (freeze) {
+            LiquidityPoolMock(poolAddr).triggerCooldown();
+        }
     }
 
-    // Allow admin change for tests / ops
-    function setAdmin(address newAdmin) external onlyAdmin {
+    // Admin handover
+    function transferAdmin(address newAdmin) external onlyAdmin {
         admin = newAdmin;
     }
 }

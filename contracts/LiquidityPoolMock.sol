@@ -8,19 +8,19 @@ contract LiquidityPoolMock {
     uint256 public reserve1;
     uint256 public _totalSupply;
     bool public cooldown;
-    address public owner;
 
-    event Swap(address indexed who, uint256 in0, uint256 in1, uint256 out0, uint256 out1);
-    event Burn(address indexed who, uint256 lpBurned);
-    event CooldownSet(bool on);
-
-    constructor(address _t0, address _t1, uint256 r0, uint256 r1) {
-        token0 = _t0;
-        token1 = _t1;
-        reserve0 = r0;
-        reserve1 = r1;
-        _totalSupply = 1_000_000 ether; // arbitrary LP supply
-        owner = msg.sender;
+    constructor(
+        address _token0,
+        address _token1,
+        uint256 _reserve0,
+        uint256 _reserve1
+    ) {
+        token0 = _token0;
+        token1 = _token1;
+        reserve0 = _reserve0;
+        reserve1 = _reserve1;
+        _totalSupply = _reserve0 + _reserve1;
+        cooldown = false;
     }
 
     function getReserves() external view returns (uint256, uint256) {
@@ -31,33 +31,18 @@ contract LiquidityPoolMock {
         return _totalSupply;
     }
 
-    // Simulate large burn (liquidity remove) by owner or anyone with LP tokens
-    function burn(uint256 lpAmount) external returns (bool) {
-        require(lpAmount <= _totalSupply, "too much");
-        uint256 prevTotal = _totalSupply;
-        // calculate outs proportional to previous total supply
-        uint256 out0 = (reserve0 * lpAmount) / prevTotal;
-        uint256 out1 = (reserve1 * lpAmount) / prevTotal;
+    // Burn = simulate liquidity removal
+    function burn(uint256 amount) external {
+        require(amount <= _totalSupply, "burn > supply");
+        _totalSupply -= amount;
 
-        // reduce reserves and total supply
-        reserve0 -= out0;
-        reserve1 -= out1;
-        _totalSupply = prevTotal - lpAmount;
-
-        emit Burn(msg.sender, lpAmount);
-        return true;
+        // reduce reserves proportionally (simplified model)
+        reserve0 = (reserve0 * _totalSupply) / (reserve0 + reserve1 + amount);
+        reserve1 = (reserve1 * _totalSupply) / (reserve0 + reserve1 + amount);
     }
 
-    // Admin-only toggle that ResponseContract would call
-    function setCooldown(bool on) external {
-        require(msg.sender == owner, "only owner");
-        cooldown = on;
-        emit CooldownSet(on);
-    }
-
-    // Allow ownership transfer for tests
-    function transferOwnership(address newOwner) external {
-        require(msg.sender == owner, "only owner");
-        owner = newOwner;
+    // Cooldown toggle (simulates freezing LP after a rug detected)
+    function triggerCooldown() external {
+        cooldown = true;
     }
 }

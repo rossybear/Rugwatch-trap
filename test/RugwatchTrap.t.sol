@@ -11,7 +11,7 @@ contract RugwatchTest is Test {
     RugwatchTrap trap;
     ResponseContract resp;
 
-    // use valid hardcoded addresses
+    // Define actors
     address deployer = address(0x1234567890123456789012345678901234567890);
     address attacker = address(0x9999999999999999999999999999999999999999);
 
@@ -41,10 +41,10 @@ contract RugwatchTest is Test {
         (bool triggered, string memory reason, uint256 bp) = trap.shouldRespond();
         assertTrue(triggered, "should trigger on large liquidity removal");
 
-        // Execute response: set cooldown
+        // ✅ Use deployer (the actual owner)
         vm.prank(deployer);
         resp.execute(address(pool), true);
 
-        assertTrue(pool.cooldown());
+        assertTrue(pool.cooldown(), "pool should be in cooldown after response");
     }
 }
