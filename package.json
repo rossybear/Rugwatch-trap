@@ -1,0 +1,10 @@
+{
+  "name": "rugwatch-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "serve frontend -p 3000"
+  },
+  "devDependencies": {
+    "serve": "^14.0.1"
+  }
+}

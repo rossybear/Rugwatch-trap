@@ -1,0 +1,7 @@
+name = "rugwatch-trap"
+version = "0.1.0"
+description = "Rugpull early warning trap: detects large liquidity removes and owner moves"
+chains = ["ethereum:goerli"]
+interval = 15
+contract = "RugwatchTrap"
+response_contract = "ResponseContract"

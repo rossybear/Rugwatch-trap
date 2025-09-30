@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Rugwatch Alerts</title>
+  <style>body{font-family:Arial;padding:20px} .alert{border:1px solid #f00;padding:12px;margin:10px;border-radius:6px}</style>
+</head>
+<body>
+  <h1>Alerts</h1>
+  <div id="feed"></div>
+  <script>
+    // Demo-only static alerts. In real deployment, push alerts from keeper to DB or websocket.
+    const feed = document.getElementById('feed');
+    const alerts = [
+      {time:'2025-09-28 12:01:03', pool:'0xPool..', reason: 'liquidity removed exceeds threshold (18%)'},
+      {time:'2025-09-27 09:12:11', pool:'0xPool..', reason: 'owner transferred large LP tokens (12%)'}
+    ];
+    alerts.forEach(a => {
+      const d = document.createElement('div'); d.className='alert';
+      d.innerHTML = `<strong>${a.time}</strong><div>${a.pool}</div><div>${a.reason}</div>`;
+      feed.appendChild(d);
+    });
+  </script>
+</body>
+</html>
